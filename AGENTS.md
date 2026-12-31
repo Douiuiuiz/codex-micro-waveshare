@@ -7,10 +7,9 @@
   target here.
 - This is a third-party, unofficial port. It is not affiliated with OpenAI,
   Work Louder, M5Stack, or Waveshare. Do not imply official support.
-- Do not claim a build, flash, pairing, button action, or quota update is
-  validated until it is observed on physical Waveshare 1.75C hardware.
-- Never infer an upload port. Resolve and report the exact COM port
-  immediately before any flash operation.
+- Report build and simulator results as host checks. Require observations
+  on a physical Waveshare 1.75C for device claims. A successful build alone
+  establishes neither a successful flash nor working controls.
 - Keep ChatGPT authentication and rate-limit reads on the Windows companion
   (`companion-win/`). Never place account tokens in firmware or BLE payloads.
   The firmware and BLE channel carry only non-sensitive vendor JSON (keys,
@@ -19,6 +18,8 @@
 - Preserve upstream MIT attribution and `NOTICE.md` when redistributing.
 - The Waveshare board has no vibration motor and no M5PM1/M5IOE1; haptics are
   silent no-ops and power telemetry comes from the AXP2101 via `Axp2101Power.h`.
+  Record vibration as inapplicable even if a README checklist mentions it.
+  See [the porting notes](docs/PORTING_WAVESHARE.md).
 - The optional `usb-mic/` and `companion/` (macOS Swift) parts of the upstream
   project are kept out of this repository's published tree.
 
@@ -27,10 +28,15 @@
 - Read `README.md` and this file before changing the machine or the device.
 - Confirm the connected target is a Waveshare ESP32-S3-Touch-AMOLED-1.75C.
 - Build the `m5stack-stopwatch` environment with PlatformIO Core before
-  flashing (`pio run -e m5stack-stopwatch`, or `-c platformio.win.ini` on
-  Windows).
-- Resolve the exact newly connected COM port immediately before an upload.
-  Report it to the user and obtain confirmation before flashing.
+  flashing. Run `pio run -e m5stack-stopwatch` or, for the Windows override,
+  `pio run -c platformio.win.ini -e m5stack-stopwatch`.
+- Immediately before every flash, identify the newly connected board's
+  exact COM port. Stop if ambiguous. Report the port and intended firmware
+  and obtain confirmation for that upload. Recheck after any reconnect.
+  Pass the confirmed port explicitly via `--upload-port` or the script's
+  `-Port`. Never copy an example port or rely on automatic selection.
+- When using `flash_codex.ps1`, pass the verified build artifact via `-Bin`.
+  The script can otherwise fall back to a different release binary.
 - After flashing, verify the serial marker `CODEX_MICRO_STOPWATCH_READY` on the
   same exact port (`python scripts/serial_probe_win.py <port> --seconds 30
   --expect CODEX_MICRO_STOPWATCH_READY` on Windows).
